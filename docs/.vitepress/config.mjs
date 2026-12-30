@@ -60,6 +60,7 @@ export default {
       '/durable-ui/': durableUiGuide(),
       '/klean-ui/': kleanUiGuide(),
       '/sails-ai/': sailsAiGuide(),
+      '/sails-mcp/': sailsMcpGuide(),
       '/sails-flare/': sailsFlareGuide()
     },
     sitemap: { hostname: 'https://docs.sailscasts.com' },
@@ -1241,6 +1242,34 @@ function temboGuide() {
             }
           ]
         }
+      ]
+    }
+  ]
+}
+
+function sailsMcpGuide() {
+  return [
+    {
+      text: 'Sails MCP',
+      collapsed: false,
+      items: [
+        { text: 'Overview', link: '/sails-mcp/' },
+        { text: 'Getting started', link: '/sails-mcp/getting-started' },
+        { text: 'Configuration', link: '/sails-mcp/configuration' }
+      ]
+    },
+    {
+      text: 'Integration',
+      collapsed: false,
+      items: [
+        { text: 'Actions2 tools', link: '/sails-mcp/actions' },
+        {
+          text: 'Application-owned servers',
+          link: '/sails-mcp/server-factory'
+        },
+        { text: 'Security', link: '/sails-mcp/security' },
+        { text: 'Transport and testing', link: '/sails-mcp/transport' },
+        { text: 'Hagfish example', link: '/sails-mcp/hagfish' }
       ]
     }
   ]

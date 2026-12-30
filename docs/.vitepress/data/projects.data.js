@@ -49,6 +49,13 @@ export default {
           popular: true
         },
         {
+          name: 'Sails MCP',
+          description:
+            'Turn selected Sails actions and existing MCP servers into authenticated Streamable HTTP tools with explicit scope and policy boundaries.',
+          link: '/sails-mcp/',
+          github: 'https://github.com/sailscastshq/sails-hook-mcp'
+        },
+        {
           name: 'Boring Stack',
           description:
             'A full-stack JavaScript framework for building modern web applications with Sails and Inertia.js',
