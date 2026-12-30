@@ -20,14 +20,6 @@ module.exports.mcp = {
   allowedHosts: ['app.example.com'],
   allowedOrigins: ['https://app.example.com'],
 
-  async authenticate(req, { sails, signal }) {
-    // App-owned verifier: enforce audience, expiry, grant and actor binding.
-    return sails.helpers.auth.verifyMcpRequest(
-      req.headers.authorization,
-      signal
-    )
-  },
-
   async createServer({ sails, principal, McpServer }) {
     const server = new McpServer({ name: 'my-app', version: '1.0.0' })
     if (principal.scopes.includes('profile:read')) {
@@ -47,6 +39,8 @@ module.exports.mcp = {
   }
 }
 ```
+
+As with Actions2, configure the named `mcp/handle` policy in `config/policies.js` to verify credentials and establish `req.mcp` before the factory runs.
 
 The helper names illustrate your own authorized application operations, not helpers provided by Sails MCP. The factory receives the verified principal and cancellation signal, as well as the request-bound HTTP `response` and `McpServer` class. Return a new instance of the supplied class. Don't return a shared singleton.
 

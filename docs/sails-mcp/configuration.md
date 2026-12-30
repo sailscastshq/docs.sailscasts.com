@@ -17,7 +17,7 @@ Configure the hook in `config/mcp.js`. Restart after changing exposure.
 | `enabled`               | `false`   | Explicitly enable the endpoint.                                        |
 | `path`                  | `/mcp`    | Exact public path.                                                     |
 | `mount`                 | `route`   | Automatic Sails route; `middleware` is available for a custom factory. |
-| `tools`                 | `[]`      | Explicit Actions2 tool declarations.                                   |
+| `tools`                 | `{}`      | Explicit Actions2 action map.                                          |
 | `allowedHosts`          | `[]`      | Exact Host values, including nonstandard ports. Required when enabled. |
 | `allowedOrigins`        | `[]`      | Exact browser origins including scheme and port.                       |
 | `maxRequestBytes`       | 65,536    | Request-body bound.                                                    |
@@ -29,17 +29,18 @@ Limits must be positive safe integers. These are process-local resource bounds, 
 
 ## Authentication
 
-`authenticate(req, { sails, signal })` is required when the hook is enabled. It returns a verified principal:
+Set `'mcp/handle': 'is-mcp-authenticated'` (or an explicit array of named policies) in your existing `config/policies.js`. This is a reserved policy mapping for both route and middleware transports, not a blueprint or an additional public action. The hook uses the loaded Sails policy registry and runs that chain after transport guards. Missing, wildcard-only, boolean, empty, or unknown policy mappings fail closed at startup.
+
+Your named server policy must validate credentials and set `req.mcp` before calling `next()`:
 
 ```js
-{
+req.mcp = {
   subject: 'verified-account-id',
   scopes: ['records:read']
-  // additional trusted application context
 }
 ```
 
-The subject must be a nonempty string and scopes must be an array of strings. Your app validates the credential, resource audience, expiry, revocation and account binding. Honor the provided abort signal. An invalid principal becomes a 401, without exposing verifier details.
+The subject must be a nonempty string and scopes must be an array of strings. Your app validates the credential, resource audience, expiry, revocation and account binding. Honor `req.mcpSignal`. Missing or invalid principals fail closed, without exposing verifier exceptions. In Actions2 mode, the same policy chain verifies the transport bearer again and establishes ordinary request identity for the action's own policy checks.
 
 Set a `challenge` string for the 401 `WWW-Authenticate` header (default `Bearer`). With OAuth, advertise your app's existing protected-resource metadata URL. The hook doesn't issue access tokens or implement the authorization server.
 
@@ -47,6 +48,6 @@ If your deployment must derive host, origin and challenge from existing trusted 
 
 ## Actions versus a factory
 
-Actions2 mode requires `prepareRequest(req, res, principal, action)` to bind verified identity for existing action policies. Use [Actions2 tools](/sails-mcp/actions) to configure the allowlist.
+Actions2 mode uses the same named authentication chain and the existing action policies. Use [Actions2 tools](/sails-mcp/actions) to configure the allowlist.
 
-For an app-owned MCP server use `createServer({ sails, principal, response, McpServer })` with an empty `tools` list. These modes are mutually exclusive. See [server factories](/sails-mcp/server-factory).
+For an app-owned MCP server use `createServer({ sails, principal, response, McpServer })` with an empty `tools` map. These modes are mutually exclusive. See [server factories](/sails-mcp/server-factory).

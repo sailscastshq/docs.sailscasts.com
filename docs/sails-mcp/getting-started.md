@@ -35,30 +35,45 @@ module.exports.mcp = {
   allowedHosts: ['app.example.com'],
   allowedOrigins: ['https://app.example.com'],
 
-  async authenticate(req, { sails, signal }) {
-    // Implement with your existing credential verifier.
-    // Return { subject, scopes, ...trustedApplicationContext }.
-    throw new Error('Configure the application MCP credential verifier')
-  },
-
-  prepareRequest(req, res, principal, action) {
-    // Bind only the verified principal in the form your action policy expects.
-    // The existing policy must still authorize the specific resource.
-    throw new Error('Configure your trusted policy adapter')
-  },
-
-  tools: [
-    {
-      name: 'read_record',
-      action: 'records/read',
+  tools: {
+    'records/read': {
       effect: 'read',
       scopes: ['records:read']
     }
-  ]
+  }
 }
 ```
 
-This example fails closed. The two callbacks are deliberately application-owned, not functions the hook supplies.
+Add the explicit transport policy to your existing `config/policies.js` map:
+
+```js
+'mcp/handle': 'is-mcp-authenticated',
+```
+
+Create the named policy in `api/policies/is-mcp-authenticated.js`:
+
+```js
+module.exports = async function (req, res, next) {
+  try {
+    // Your app's verifier checks the intended resource, expiry and revocation.
+    const principal = await sails.helpers.auth.verifyMcpRequest(
+      req.headers.authorization,
+      req.mcpSignal
+    )
+    req.mcp = {
+      subject: principal.subject,
+      scopes: principal.scopes
+    }
+    // Set the same verified identity your existing action policies expect.
+    req.me = principal.user
+    return next()
+  } catch {
+    return next(new Error('Authentication required'))
+  }
+}
+```
+
+The verifier helper is application-owned, not supplied by the hook. A missing or permissive transport policy prevents the enabled hook from starting. The hook runs this named policy before exposing tools, and reruns it on a fresh internal action request using only the verified transport bearer header. It does not copy browser sessions or arbitrary request fields. Your ordinary action policies and validation then run.
 
 An action identity such as `records/read` selects the corresponding Actions2 action (for example, `api/controllers/records/read.js`), not an HTTP route or a wildcard. Existing action policies and validation still run. Complete the verifier and policy mapping, then enable the hook in a disposable fixture first.
 
