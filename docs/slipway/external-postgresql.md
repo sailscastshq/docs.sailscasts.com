@@ -15,7 +15,7 @@ An owner or administrator selects **External PostgreSQL** under **Add service**,
 
 The service starts **Unverified**. Verification checks DNS/TCP access, the selected TLS policy, authentication, server version, and table/sequence read permissions from Slipway's client network. It reports **Reachable** or **Unreachable** with an actionable, credential-free error. Reachable records the last successful check; it is not continuous monitoring or a guarantee that a later dump will succeed. Row-level security, extensions, object ownership and concurrent database changes can still prevent a full dump. A successful backup confirms actual dump access.
 
-This initial integration supports PostgreSQL 14–17, using a PostgreSQL 17 client resolved to an immutable Docker reference. External MySQL and MongoDB are not included. Verification needs Docker and access to the official PostgreSQL client image on first use.
+Starting with Slipway 0.0.136, External PostgreSQL supports PostgreSQL 14–18. Logical backups of PostgreSQL 14–17 use PostgreSQL 17 client tools; backups of PostgreSQL 18 use PostgreSQL 18 tools. Client images are resolved to immutable Docker references. Existing managed service versions and upgrade policies are unchanged. External MySQL and MongoDB are not included. Verification needs Docker and access to the official PostgreSQL client image on first use.
 
 ## TLS and network access
 
@@ -23,7 +23,7 @@ Verified TLS (`verify-full`) is the default. The server hostname must match its 
 
 Allow the **Slipway server's outbound address**, not your browser address, through the provider's database firewall. The client uses the `slipway` Docker network by default. Operators with custom routing can set `custom.externalDatabaseClientNetwork`. Private DNS and VPN routes must be reachable from that network. No inbound public database port is opened by this feature.
 
-Only the `sslmode` URL parameter is accepted and it must match the selected TLS setting. Connection fields cannot contain line breaks. Other driver-specific options belong in application configuration.
+The URL accepts the `sslmode` and `channel_binding` parameters. Keep **Verify certificate and hostname** selected to strengthen a provider URL with `sslmode=require` to `verify-full`. Other TLS mode mismatches, repeated parameters and unknown URL options are rejected. An explicit `channel_binding=require` is retained in the deployed URL and enforced by Slipway's PostgreSQL client; it cannot be combined with plaintext. Other driver-specific options belong in application configuration. Connection fields cannot contain line breaks.
 
 ## Application connection
 
@@ -32,6 +32,40 @@ Slipway creates a managed secret environment variable: `DATABASE_URL` if unused,
 A supplied CA is also available as `<CONNECTION_VARIABLE>_CA_CERT`. **The application must configure its own database driver's TLS/CA support** using that value; verification configures Slipway's backup client, not arbitrary application libraries. Readiness recognizes a verified connection only when the effective runtime URL matches the verified URL. The application's normal startup and HTTP health checks still apply.
 
 To rotate credentials, select **Edit connection**. Blank URL and CA fields retain their saved values. Moving away from verified TLS removes the custom CA. Every saved change resets verification; verify again and redeploy apps to apply the changed environment. Saving settings does not restart a running application.
+
+## Neon
+
+[Neon](https://neon.com/) provides hosted PostgreSQL without having to manage your own database server. You can connect a Neon database to Slipway just like any other external PostgreSQL service.
+
+1. In the [Neon Console](https://console.neon.tech/), open your project, select **Connect**, choose your branch, database and role, and turn off connection pooling. Copy the direct connection URL.
+2. In Slipway, open your environment and add an **External PostgreSQL** service. Name it (for example, `neon-db`) and paste the URL. A typical Neon URL looks like this (fictional credentials):
+
+   ```text
+   postgresql://app_role:REPLACE_ME@ep-example.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+   ```
+
+3. Keep **Verify certificate and hostname** selected. Slipway strengthens `sslmode=require` to `verify-full` and retains `channel_binding=require`. No custom CA is normally needed. Select **Connect**, then **Verify connection**. When the service shows **Reachable**, Slipway has verified its connection to Neon.
+4. Configure your app to read the generated `DATABASE_URL` (or its actual assigned variable). For example, install `sails-postgresql` and merge this into your Sails production configuration:
+
+   ```js
+   // config/env/production.js
+   module.exports = {
+     datastores: {
+       default: {
+         adapter: 'sails-postgresql',
+         url: process.env.DATABASE_URL,
+         ssl: { rejectUnauthorized: true }
+       }
+     },
+     models: { migrate: 'safe' }
+   }
+   ```
+
+   Redeploy your app and confirm it can query the database (for example, `SELECT 1`). The driver configuration above verifies Neon's certificate and hostname. To independently check the encrypted connection, inspect TLS on the application client or run `\conninfo` in a certificate-verified `psql` session. Neon terminates TLS at its proxy, so the backend's `pg_stat_ssl` view can report `false` even when the client connection uses TLS.
+
+   **Driver note:** `sails-postgresql` 5.0.1 ignores URL query options through its pinned driver stack. Its explicit TLS configuration verifies the certificate and hostname, but does not enforce required channel binding. Slipway's own verification and backup client enforces `channel_binding=require`. If required by your app, use a driver that supports and enforces it.
+
+For logical backups, use the direct connection and follow [Backups and recovery](#backups-and-recovery). See [Neon's secure connection guidance](https://neon.com/docs/connect/connect-securely) for more information.
 
 ## Backups and recovery
 
