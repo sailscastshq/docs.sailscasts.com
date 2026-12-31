@@ -63,7 +63,7 @@ for await (const chunk of stream) {
   }
   if (chunk.done) {
     // Stream complete
-    console.log('Model used:', chunk.model)
+    sails.log.debug('AI stream finished')
   }
 }
 ```
@@ -84,7 +84,11 @@ Each chunk yielded by the stream has this shape:
 | ------- | ------- | ---------------------------------------------------------------- |
 | `text`  | string  | The text content of this chunk (may be empty on the final chunk) |
 | `done`  | boolean | `true` on the final chunk                                        |
-| `model` | string  | The model identifier (only present on the final chunk)           |
+| `model` | string  | The model identifier (when available on the final chunk)         |
+
+Intermediate chunks can carry `toolCallDeltas`: fragments of `{ index, id, name, arguments }`, where the fragment fields are strings or `null`. The terminal chunk also carries normalized `provider`, `actualModel`, `finishReason`, aggregated `toolCalls` and `usage`, when available. Missing metadata is `null`; a tool call is never executed automatically.
+
+A malformed, failed or truncated stream throws rather than yielding successful completion. Wrap the entire loop in error handling. Partial chunks are not a completed response. Pass the caller's `AbortSignal` (abort when the client disconnects) and a bounded `timeoutMs`. Breaking iteration cancels the cooperative adapter. Validated [structured output](/sails-ai/chat#structured-output) is available through `chat()`, not streaming.
 
 ## Streaming over WebSockets
 

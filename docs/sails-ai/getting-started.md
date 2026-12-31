@@ -14,14 +14,16 @@ editLink: true
 
 # Getting started
 
-Sails AI is a multi-provider AI hook for Sails.js. It exposes `sails.ai.chat()` and `sails.ai.stream()` across configured LLM providers such as Ollama, Cloudflare Workers AI, OpenAI, Anthropic, or a custom adapter.
+Sails AI is an AI hook for Sails.js. Like Waterline, it uses adapters to put a consistent API over explicitly configured providers. It works with or without Waterline; each adapter determines the operations it supports.
 
-The hook uses an **adapter pattern**: install the core hook, add an adapter for the provider you want, configure it, and call `sails.ai.chat()` or `sails.ai.stream()`.
+Install the core hook, add an adapter, configure it and select it through `sails.ai` or `await sails.ai.use(name)`. There is no automatic provider fallback.
 
 ## Install the hook
 
+These guides cover Sails AI 0.0.4. Node.js 18 or later is required.
+
 ```sh
-npm i sails-ai@0.0.3
+npm i sails-ai@0.0.4
 ```
 
 ## Install a provider adapter
@@ -31,11 +33,11 @@ Sails AI ships adapters as separate packages. Install the one that matches your 
 ::: code-group
 
 ```sh [Ollama (local)]
-npm i @sails-ai/local
+npm i @sails-ai/local@0.0.3
 ```
 
 ```sh [Together AI / Groq / OpenAI]
-npm i @sails-ai/openai
+npm i @sails-ai/openai@0.0.3
 ```
 
 :::
@@ -92,11 +94,17 @@ Now use it in any action or helper:
 ```js
 // api/controllers/example.js
 const reply = await sails.ai.chat('What is the capital of France?')
-console.log(reply.content) // "The capital of France is Paris..."
+sails.log.info('Chat response received')
+// Return reply.content to the caller as appropriate.
 ```
 
 That's it. Read on to learn about [configuration](/sails-ai/configuration), [chat](/sails-ai/chat), [streaming](/sails-ai/streaming), and [building adapters](/sails-ai/adapters).
 
-## Add asynchronous speech
+## Add speech
 
-Sails AI 0.0.3 also supports capability-aware speech jobs. Install [YarnGPT 0.0.1](/sails-ai/yarngpt) for transcription and synthesis, and follow the [durable receipt lifecycle](/sails-ai/speech). Existing chat and streaming providers remain available.
+The same hook supports [speech receipts](/sails-ai/speech) when an adapter implements transcription or synthesis.
+
+- [YarnGPT](/sails-ai/yarngpt) provides hosted asynchronous transcription and synthesis.
+- [TinyASR](/sails-ai/tinyasr) transcribes bounded English recordings on a provisioned local CPU worker, returning a completed receipt.
+
+Keep your chat provider as the default if you need chat, and select the speech adapter by name.

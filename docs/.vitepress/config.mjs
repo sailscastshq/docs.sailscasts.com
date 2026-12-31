@@ -1028,6 +1028,7 @@ function sailsAiGuide() {
         { text: 'Local', link: '/sails-ai/local' },
         { text: 'OpenAI', link: '/sails-ai/openai' },
         { text: 'YarnGPT', link: '/sails-ai/yarngpt' },
+        { text: 'TinyASR', link: '/sails-ai/tinyasr' },
         { text: 'Building Adapters', link: '/sails-ai/adapters' }
       ]
     }

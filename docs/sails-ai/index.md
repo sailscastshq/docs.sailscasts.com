@@ -3,7 +3,7 @@ layout: home
 hero:
   name: Sails AI
   text: AI integration for Sails.js
-  tagline: Multi-provider AI hook with an adapter pattern for chat, streaming and asynchronous speech.
+  tagline: A Waterline-like adapter pattern for chat, streaming, structured output and speech.
   actions:
     - theme: brand
       text: Get Started
@@ -20,5 +20,5 @@ features:
     details: Stream responses with async generators.
   - icon: 🎯
     title: Chat and speech API
-    details: 'Chat and stream with existing providers; submit durable speech jobs with YarnGPT.'
+    details: 'Chat, stream, validate structured responses, or transcribe speech with the adapter you choose.'
 ---

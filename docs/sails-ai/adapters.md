@@ -14,7 +14,7 @@ editLink: true
 
 # Building Adapters
 
-Sails AI uses an adapter pattern to support any AI provider. Each adapter is a separate npm package that implements the `Adapter` interface. This guide shows you how to build one.
+Sails AI uses an adapter pattern to support any AI provider. Each adapter is a separate npm package exporting a constructor. The hook validates its supported operations, rather than requiring a shared base class. This guide shows you how to build one.
 
 ## The Adapter interface
 
@@ -25,10 +25,10 @@ class MyAdapter {
   async initialize(config) {
     /* ... */
   }
-  async chat({ messages, model }) {
+  async chat({ messages, model, signal }) {
     /* ... */
   }
-  async *stream({ messages, model }) {
+  async *stream({ messages, model, signal }) {
     /* ... */
   }
   async teardown() {
@@ -39,14 +39,14 @@ class MyAdapter {
 module.exports = MyAdapter
 ```
 
-| Method                        | Required           | Description                                                                  |
-| ----------------------------- | ------------------ | ---------------------------------------------------------------------------- |
-| `initialize(config)`          | Yes                | Called once during `sails.lift()`. Set up connections, validate credentials. |
-| `chat({ messages, model })`   | For chat providers | Send a chat completion request. Return `{ role, content, model }`.           |
-| `stream({ messages, model })` | No                 | Async generator that yields `{ text, done }` chunks.                         |
-| `teardown()`                  | No                 | Clean up resources on `sails.lower()`.                                       |
+| Method                                | Required           | Description                                                                  |
+| ------------------------------------- | ------------------ | ---------------------------------------------------------------------------- |
+| `initialize(config)`                  | Yes                | Called once per provider (at lift for the default, on first use for others). |
+| `chat({ messages, model, signal })`   | For chat providers | Send a chat completion request. Return `{ role, content, model }`.           |
+| `stream({ messages, model, signal })` | No                 | Async generator that yields `{ text, done }` chunks.                         |
+| `teardown()`                          | No                 | Clean up resources on `sails.lower()`.                                       |
 
-Speech adapters implement `initialize(config)`, at least one submission method (`transcribe` or `synthesize`), and `getJob(receipt, options)`. Providers expose boolean capabilities derived from implemented methods. See [asynchronous speech](/sails-ai/speech) for receipt and error semantics.
+Implement `initialize(config)` and at least one supported operation. Speech adapters implement at least one submission method (`transcribe` or `synthesize`), and `getJob(receipt, options)`. Providers expose boolean capabilities derived from implemented methods. Set a stable `identity` on speech adapters for receipt identity validation. Custom adapters must honor cancellation and complete initialization and teardown on a bounded schedule. See [asynchronous speech](/sails-ai/speech) for receipt and error semantics.
 
 ## Scaffold a new adapter
 
@@ -65,7 +65,7 @@ my-adapter/
   "version": "0.0.1",
   "main": "index.js",
   "peerDependencies": {
-    "sails-ai": ">=0.0.3"
+    "sails-ai": "^0.0.4"
   }
 }
 ```
@@ -76,33 +76,21 @@ Declare a compatible `sails-ai` peer dependency for the hook contract. Core vali
 
 ## Implement the adapter
 
-Here's a minimal adapter skeleton:
+A custom adapter can expose chat alone. Pass the supplied signal to the provider request so cancellation and deadlines terminate the underlying work, and use the logger passed in `config.log` rather than logging prompts or credentials.
 
 ```js
 class MyAdapter {
-  /**
-   * Called once during sails.lift().
-   * Use this to validate config, test connectivity, or cache credentials.
-   */
   async initialize(config) {
     this.apiKey = config.apiKey
-    this.baseUrl = config.baseUrl || 'https://api.my-provider.com'
-    this.defaultModel = config.model || 'default-model'
-
-    // Optional: test connectivity
-    try {
-      await fetch(`${this.baseUrl}/health`)
-    } catch {
-      console.warn(`@sails-ai/my-provider: Could not reach ${this.baseUrl}`)
-    }
+    this.baseUrl = config.baseUrl
+    this.defaultModel = config.model
+    this.log = config.log
   }
 
-  /**
-   * Send a chat completion and return the full response.
-   */
-  async chat({ messages, model }) {
+  async chat({ messages, model, signal }) {
     const res = await fetch(`${this.baseUrl}/chat`, {
       method: 'POST',
+      signal,
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${this.apiKey}`
@@ -114,7 +102,7 @@ class MyAdapter {
     })
 
     if (!res.ok) {
-      const error = new Error(`Request failed: ${res.status}`)
+      const error = new Error('Provider request failed.')
       error.code = 'E_PROVIDER_ERROR'
       throw error
     }
@@ -123,55 +111,35 @@ class MyAdapter {
     return {
       role: 'assistant',
       content: data.choices[0].message.content,
-      model: model || this.defaultModel
+      model: data.model || model || this.defaultModel,
+      actualModel: data.model || null
     }
-  }
-
-  /**
-   * Stream a chat completion token by token.
-   */
-  async *stream({ messages, model }) {
-    const res = await fetch(`${this.baseUrl}/chat`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${this.apiKey}`
-      },
-      body: JSON.stringify({
-        model: model || this.defaultModel,
-        messages,
-        stream: true
-      })
-    })
-
-    const reader = res.body.getReader()
-    const decoder = new TextDecoder()
-
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) break
-
-      const text = decoder.decode(value, { stream: true })
-      yield { text, done: false }
-    }
-
-    yield { text: '', done: true, model: model || this.defaultModel }
   }
 }
 
 module.exports = MyAdapter
 ```
 
+This is an illustrative provider contract, not a real hosted endpoint. If you implement streaming, yield `{ text, done: false }` chunks and a single `{ text: '', done: true }` terminal event only after verifying provider completion. Decode the provider's actual protocol; raw transport chunks are not necessarily text tokens. Malformed or truncated streams must throw. Return the supported normalized metadata when available.
+
 ## Error codes
 
 Adapters should throw errors with a `code` property for programmatic handling:
 
-| Code                     | When                                                       |
-| ------------------------ | ---------------------------------------------------------- |
-| `E_PROVIDER_UNAVAILABLE` | Can't connect to the provider (network, server down)       |
-| `E_MODEL_NOT_FOUND`      | Requested model doesn't exist on the provider              |
-| `E_PROVIDER_ERROR`       | Provider returned an error (bad request, rate limit, etc.) |
-| `E_AUTH_FAILED`          | Invalid credentials                                        |
+| Code                                       | Meaning                                           |
+| ------------------------------------------ | ------------------------------------------------- |
+| `E_INVALID_INPUT` / `E_INVALID_CONFIG`     | Invalid request or configuration                  |
+| `E_CAPABILITY_UNSUPPORTED`                 | Unsupported operation or feature                  |
+| `E_PROVIDER_UNAVAILABLE` / `E_AUTH_FAILED` | Connection or authentication failure              |
+| `E_PROVIDER_BUSY`                          | Local admission rejected without queuing          |
+| `E_MODEL_NOT_FOUND` / `E_JOB_NOT_FOUND`    | Model or job unavailable                          |
+| `E_RATE_LIMITED` / `E_QUOTA_EXCEEDED`      | Provider rate limit or quota                      |
+| `E_TIMEOUT` / `E_ABORTED`                  | Request deadline or cancellation                  |
+| `E_PROVIDER_RESPONSE`                      | Malformed, invalid or truncated provider response |
+| `E_PROVIDER_ERROR`                         | Other provider failure                            |
+| `E_SUBMISSION_UNKNOWN`                     | Hosted submission outcome is uncertain            |
+
+Avoid leaking raw provider errors, credentials or private content. The hook does not retry or fall back automatically.
 
 ```js
 const error = new Error('Could not connect to provider')
@@ -208,4 +176,4 @@ The config object is passed directly to your adapter's `initialize()` method, so
 
 Check the [GitHub repository](https://github.com/sailscastshq/sails-ai) for the latest list.
 
-The [YarnGPT adapter](/sails-ai/yarngpt) (`@sails-ai/yarngpt@0.0.1`) implements the asynchronous speech contract; it does not implement chat or streaming.
+The [YarnGPT adapter](/sails-ai/yarngpt) (`@sails-ai/yarngpt`) implements hosted speech jobs; [TinyASR](/sails-ai/tinyasr) (`@sails-ai/tinyasr`) implements local English transcription and completed receipt lookup. Neither implements chat or streaming.

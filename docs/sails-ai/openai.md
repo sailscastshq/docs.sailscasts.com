@@ -40,7 +40,7 @@ Any provider that follows the `/v1/chat/completions` spec will work — just set
 ## Installation
 
 ```sh
-npm i @sails-ai/openai
+npm i @sails-ai/openai@0.0.3
 ```
 
 ## Quick start
@@ -69,7 +69,8 @@ const reply = await sails.ai.chat({
   prompt: 'What are some fun things to do in New York?',
   model: 'meta-llama/Llama-3.2-3B-Instruct-Turbo'
 })
-console.log(reply.content)
+sails.log.info('Chat response received')
+// Return reply.content to the caller as appropriate.
 ```
 
 ## Provider examples
@@ -257,7 +258,9 @@ const groq = await sails.ai.use('groq')
 await groq.chat('Hello')
 const together = await sails.ai.use('together')
 for await (const chunk of together.stream('Tell me a story')) {
-  if (chunk.text) process.stdout.write(chunk.text)
+  if (chunk.text) {
+    // Render chunk.text in your application.
+  }
 }
 ```
 
@@ -271,7 +274,7 @@ TOGETHER_API_KEY=your-key
 
 ## Streaming
 
-The adapter fully supports streaming via async generators:
+The adapter exposes streaming via async generators, subject to the configured endpoint and model:
 
 ```js
 const stream = sails.ai.stream({
@@ -288,7 +291,7 @@ for await (const chunk of stream) {
     // Send to client via WebSocket, write to response, etc.
   }
   if (chunk.done) {
-    console.log('Complete. Model:', chunk.model)
+    sails.log.debug('AI stream finished')
   }
 }
 ```
@@ -325,7 +328,10 @@ try {
 } catch (err) {
   switch (err.code) {
     case 'E_PROVIDER_UNAVAILABLE':
-      // Can't connect, or invalid API key
+      // Cannot connect to the provider
+      break
+    case 'E_AUTH_FAILED':
+      // Invalid API key or permission
       break
     case 'E_MODEL_NOT_FOUND':
       // Model doesn't exist on this provider
@@ -337,8 +343,10 @@ try {
 }
 ```
 
-| Code                     | When                                                               |
-| ------------------------ | ------------------------------------------------------------------ |
-| `E_PROVIDER_UNAVAILABLE` | Can't connect to the provider, or invalid/missing API key          |
-| `E_MODEL_NOT_FOUND`      | Requested model doesn't exist on the provider                      |
-| `E_PROVIDER_ERROR`       | Provider returned an error (rate limit, bad request, server error) |
+| Code                     | When                                          |
+| ------------------------ | --------------------------------------------- |
+| `E_PROVIDER_UNAVAILABLE` | Can't connect to the provider                 |
+| `E_MODEL_NOT_FOUND`      | Requested model doesn't exist on the provider |
+| `E_PROVIDER_ERROR`       | Other provider error                          |
+
+Authentication failures now use `E_AUTH_FAILED`. Check `E_RATE_LIMITED`, `E_QUOTA_EXCEEDED`, `E_TIMEOUT`, `E_ABORTED` and `E_PROVIDER_RESPONSE` as needed. The prior `maxRetries` option is deprecated and ignored; retries are application-owned. Use [modelFeatures and request controls](/sails-ai/configuration#capabilities-and-model-features) to opt into tested models and bounded calls. Hosted calls can incur cost even if cancelled.

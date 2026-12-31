@@ -61,7 +61,7 @@ Ollama downloads models on first pull. After that, they're cached locally and st
 ## Installation
 
 ```sh
-npm i @sails-ai/local
+npm i @sails-ai/local@0.0.3
 ```
 
 ## Quick start
@@ -100,7 +100,8 @@ warn: @sails-ai/local: Could not reach Ollama at http://localhost:11434.
 ```js
 // Simple string — uses the default model
 const reply = await sails.ai.chat('What is the capital of France?')
-console.log(reply.content)
+sails.log.info('Chat response received')
+// Return reply.content to the caller as appropriate.
 
 // With a specific model
 const reply = await sails.ai.chat({
@@ -132,10 +133,10 @@ let fullText = ''
 for await (const chunk of stream) {
   if (chunk.text) {
     fullText += chunk.text
-    process.stdout.write(chunk.text)
+    /* Render chunk.text in your application. */
   }
   if (chunk.done) {
-    console.log('\nModel:', chunk.model)
+    sails.log.debug('AI stream finished')
   }
 }
 ```
@@ -225,7 +226,7 @@ AI_PROVIDER=together
 TOGETHER_API_KEY=your-key
 ```
 
-Your application code doesn't change — `sails.ai.chat()` and `sails.ai.stream()` work the same regardless of provider.
+The core chat and stream call shapes remain the same; supported features and model behavior depend on the selected adapter and model.
 
 ## Popular Ollama models
 
@@ -299,3 +300,5 @@ try {
 | `E_PROVIDER_UNAVAILABLE` | Can't connect to Ollama  | Run `ollama serve`        |
 | `E_MODEL_NOT_FOUND`      | Model not installed      | Run `ollama pull <model>` |
 | `E_PROVIDER_ERROR`       | Ollama returned an error | Check Ollama logs         |
+
+Use [modelFeatures and request controls](/sails-ai/configuration#capabilities-and-model-features) for tested structured-output and tool-capable models. Unknown, malformed or truncated responses fail with a normalized error. Ollama is not probed at lift; connection failures surface on a request. No automatic retries or fallback are performed.
