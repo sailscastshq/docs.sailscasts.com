@@ -17,7 +17,7 @@ editLink: true
 
 # Validation
 
-The Boring Stack uses sessions for server-side validation errors, which Inertia shares as ordinary `errors` props. This is separate from native one-time notifications.
+The Boring Stack leverages sessions and flash messages for handling server-side validation errors.
 
 ## How it works
 
