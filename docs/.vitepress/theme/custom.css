@@ -105,3 +105,30 @@
   --vp-button-sponsor-border: var(--vp-c-gray-dark-1);
   --vp-button-sponsor-text: var(--vp-c-text-dark-2);
 }
+
+/* Sails MCP's product mark has its own electric palette. */
+.sails-mcp-home {
+  --vp-home-hero-name-background: linear-gradient(
+    112deg,
+    #047fa9 9%,
+    #6650dc 94%
+  );
+  --vp-home-hero-image-background-image: linear-gradient(
+    135deg,
+    rgba(0, 179, 239, 0.42),
+    rgba(112, 54, 231, 0.34)
+  );
+}
+
+.dark .sails-mcp-home {
+  --vp-home-hero-name-background: linear-gradient(
+    112deg,
+    #22d3ee 9%,
+    #8b80ff 94%
+  );
+  --vp-home-hero-image-background-image: linear-gradient(
+    135deg,
+    rgba(0, 179, 239, 0.65),
+    rgba(112, 54, 231, 0.53)
+  );
+}

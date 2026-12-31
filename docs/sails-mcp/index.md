@@ -1,5 +1,6 @@
 ---
 layout: home
+pageClass: sails-mcp-home
 title: Sails MCP
 titleTemplate: Sailscasts
 description: Model Context Protocol for Sails.js. Expose explicitly selected actions and existing MCP servers using your own Sails policies.
@@ -9,7 +10,7 @@ hero:
   tagline: Turn your existing actions into secure MCP tools. Keep your Sails policies, your validation, and your backend.
   image:
     src: /sails-mcp-logo.svg
-    alt: Sails MCP sailboat with three connected ports
+    alt: Abstract interlocking cyan and violet forms
   actions:
     - theme: brand
       text: Get Started
