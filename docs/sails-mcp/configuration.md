@@ -17,7 +17,7 @@ Configure the hook in `config/mcp.js`. Restart after changing exposure.
 | `enabled`               | `false`   | Explicitly enable the endpoint.                                        |
 | `path`                  | `/mcp`    | Exact public path.                                                     |
 | `mount`                 | `route`   | Automatic Sails route; `middleware` is available for a custom factory. |
-| `tools`                 | `{}`      | Explicit action map.                                          |
+| `tools`                 | `{}`      | Explicit action map.                                                   |
 | `allowedHosts`          | `[]`      | Exact Host values, including nonstandard ports. Required when enabled. |
 | `allowedOrigins`        | `[]`      | Exact browser origins including scheme and port.                       |
 | `maxRequestBytes`       | 65,536    | Request-body bound.                                                    |
