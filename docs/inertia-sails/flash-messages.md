@@ -11,45 +11,26 @@ next:
 
 # Flash Messages
 
-Use flash to send temporary data with the next Inertia page: a notification
-after saving a record, an ID to highlight, or a message following a redirect.
+Flash messages are one-time notifications that don't persist when navigating back in browser history. inertia-sails provides a simple API for flash messages.
 
-Starting in `inertia-sails@1.7.0`, flash uses Inertia's native protocol. It is
-delivered in the top-level `flash` field, separate from page props, and is not
-stored in browser history. There is no configuration toggle.
+## Basic Usage
 
-## Setting flash data
-
-The existing Sails action API is unchanged:
+Use `sails.inertia.flash()` to set flash messages:
 
 ```js
-// Simple key and value
+// Single key-value
 sails.inertia.flash('success', 'Profile updated!')
-sails.inertia.flash('error', 'Try again.')
 
-// An object can carry several arbitrary values
+// Object form for multiple values
 sails.inertia.flash({
   success: 'Changes saved!',
-  highlightId: project.id
+  warning: 'Some fields were skipped'
 })
 ```
 
-For application notifications, prefer the structured toast convention:
+## Common Patterns
 
-```js
-sails.inertia.flash('toast', {
-  type: 'success',
-  message: 'Invoice deleted',
-  title: 'Invoice' // Optional; omit it when the message is enough.
-})
-```
-
-A structured toast is convenient because the app can distinguish notification
-severity, message and optional title. It is still ordinary application-defined
-flash data. Inertia Sails does not validate toast types, choose icons, or render
-a notification UI.
-
-## Flash with a redirect
+### After Form Submission
 
 ```js
 module.exports = {
@@ -58,120 +39,84 @@ module.exports = {
   },
 
   exits: {
-    success: { responseType: 'redirect' }
+    success: { responseType: 'inertiaRedirect' }
   },
 
   fn: async function ({ fullName }) {
     await User.updateOne({ id: this.req.session.userId }).set({ fullName })
 
-    sails.inertia.flash('toast', {
-      type: 'success',
-      message: 'Profile updated!'
-    })
+    sails.inertia.flash('success', 'Profile updated!')
     sails.inertia.refreshOnce('loggedInUser')
 
-    return '/settings/profile'
+    return sails.inertia.back('/profile')
   }
 }
 ```
 
-Flash also works when an action renders an Inertia page directly.
-
-## Listening on the client
-
-Register one listener in your client entry point **before** creating the
-Inertia app. This allows your persistent notification queue to receive initial
-HTML flash as well as subsequent navigation events.
-
-::: code-group
-
-```js [Vue]
-import { router } from '@inertiajs/vue3'
-import { showFlash } from './notifications'
-
-router.on('flash', ({ detail: { flash } }) => showFlash(flash))
-```
-
-```js [React]
-import { router } from '@inertiajs/react'
-import { showFlash } from './notifications'
-
-router.on('flash', ({ detail: { flash } }) => showFlash(flash))
-```
-
-```js [Svelte]
-import { router } from '@inertiajs/svelte'
-import { showFlash } from './notifications'
-
-router.on('flash', ({ detail: { flash } }) => showFlash(flash))
-```
-
-:::
-
-The `showFlash` function belongs to your application. It can enqueue toasts,
-highlight a new item, or ignore keys it does not use. Keep this subscription
-client-only, not in an SSR server entry point. Register it once, not in
-every layout or page.
-
-See the [Boring Stack flash guide](/boring-stack/flash-messages) for a practical
-Klean Toast example and structured payload mapping.
-
-## Flash lifetime and multiple messages
-
-Flash is stored in the current request's session until the next rendered
-Inertia page. A redirect leaves it pending for the destination. An asset
-version mismatch also preserves pending flash for the ensuing full page load.
-
-Writes before the next page shallow-merge by key: distinct keys coexist,
-but another write to the same key replaces its pending value. To send several
-notices under the same key, pass an array:
+### Error Messages
 
 ```js
-sails.inertia.flash('toast', [
-  { type: 'info', message: 'Confirm your new email address.' },
-  { type: 'success', message: 'Profile updated!' }
-])
+fn: async function () {
+  try {
+    await ExternalService.process()
+    sails.inertia.flash('success', 'Processing complete!')
+  } catch (err) {
+    sails.inertia.flash('error', 'Processing failed. Please try again.')
+    sails.log.error('Processing error:', err)
+  }
+
+  return sails.inertia.back('/dashboard')
+}
 ```
 
-On the next rendered page, the server consumes the pending data and omits
-`flash` when there is nothing to deliver. The native client excludes flash
-from its history state. Partial visits without new flash do not replay it.
+## Accessing Flash Messages
 
-Two successful actions may legitimately send the same message. Do not
-deduplicate by message text. Flash is a best-effort notification mechanism,
-not a durable or exactly-once delivery service: response loss after server
-consumption can lose a notice, and concurrent requests that share a session
-can compete to consume pending flash. Persist critical application state
-separately.
+Flash messages are available via `page.props.flash`:
 
-## Upgrading from earlier versions
+### Vue
 
-::: warning Breaking client-side migration in 1.7.0
-The Sails action API is unchanged, but flash moves from ordinary
-`props.flash` to the native event. There is no legacy transport option in
-1.7.0.
-:::
+```vue
+<script setup>
+import { usePage } from '@inertiajs/vue3'
 
-1. Use a client that supports native flash. Inertia 2.3.14 and 3.7.0 have
-   been tested; for the Inertia 3 line, use 3.1.1 or a later version containing
-   the partial-reload replay fix.
-2. Upgrade `inertia-sails` to 1.7.0 and remove any old `flashMode` setting.
-3. Replace old `usePage().props.flash` watchers with one client bootstrap
-   listener and one persistent notification viewport.
-4. Test initial page flash, partial reloads, back/forward and independent
-   successful actions with the same message.
+const page = usePage()
+</script>
 
-Do not listen to both transports. Keep applications that cannot upgrade their
-client yet on a compatible pre-1.7 version.
+<template>
+  <div v-if="page.props.flash?.success" class="alert alert-success">
+    {{ page.props.flash.success }}
+  </div>
+  <div v-if="page.props.flash?.error" class="alert alert-danger">
+    {{ page.props.flash.error }}
+  </div>
+</template>
+```
 
-## Flash vs share
+### React
 
-| Feature  | Native `flash()`               | Ordinary `share()`            |
-| -------- | ------------------------------ | ----------------------------- |
-| Purpose  | Temporary message or data      | Shared application state      |
-| Response | Top-level `flash` when pending | Ordinary page props           |
-| History  | Excluded from browser history  | May be retained with the page |
-| Consumer | Native flash event             | Reactive page props           |
+```jsx
+import { usePage } from '@inertiajs/react'
 
-Use `share()` for shared state and `flash()` for transient notices. Validation
-errors remain ordinary shared `errors` props.
+function FlashMessages() {
+  const { flash } = usePage().props
+
+  return (
+    <>
+      {flash?.success && (
+        <div className="alert alert-success">{flash.success}</div>
+      )}
+      {flash?.error && <div className="alert alert-danger">{flash.error}</div>}
+    </>
+  )
+}
+```
+
+## Flash vs Share
+
+| Feature                     | `flash()`             | `share()`       |
+| --------------------------- | --------------------- | --------------- |
+| Persists on back navigation | No                    | Yes             |
+| One-time display            | Yes                   | No              |
+| Use case                    | Notifications, alerts | Persistent data |
+
+Use `flash()` for temporary notifications that shouldn't reappear when the user navigates back. Use `share()` for data that should persist across navigation.

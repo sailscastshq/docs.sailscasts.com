@@ -71,7 +71,7 @@ Visit `http://localhost:1337` to see your application!
 - **OAuth Integration** - Google OAuth with extensible provider system via Sails Wish
 - **Password Reset** - Secure password reset flow with email verification
 - **Account Verification** - Email verification system for new accounts
-- **Flash Messages** - Native Inertia flash with inertia-sails 1.7.0; add a notification UI when your application needs one
+- **Flash Messages** - User feedback system with Sails Flash
 - **Session Management** - Redis-backed sessions for production scaling
 
 ### Frontend Components

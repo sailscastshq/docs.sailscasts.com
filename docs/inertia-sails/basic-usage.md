@@ -117,6 +117,12 @@ module.exports = function defineCustomHook(sails) {
               sails.inertia.share('loggedInUser', user)
             }
 
+            // Share flash messages
+            if (req.session.flash) {
+              sails.inertia.share('flash', req.session.flash)
+              delete req.session.flash
+            }
+
             return next()
           }
         }
@@ -174,10 +180,7 @@ module.exports = {
       email
     })
 
-    sails.inertia.flash('toast', {
-      type: 'success',
-      message: 'Profile updated!'
-    })
+    sails.inertia.flash('success', 'Profile updated!')
     return sails.inertia.back('/profile')
   }
 }

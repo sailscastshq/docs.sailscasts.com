@@ -18,11 +18,11 @@ inertia-sails provides multiple ways to share data with your frontend components
 Use `sails.inertia.share()` to share data with the current request only:
 
 ```js
-sails.inertia.share('locale', 'en')
+sails.inertia.share('flash', { success: 'Profile updated!' })
 sails.inertia.share('user', currentUser)
 ```
 
-This is request-scoped using AsyncLocalStorage, so data won't leak between concurrent requests. Shared data remains ordinary page props. For one-time notifications, use [native flash messages](/inertia-sails/flash-messages) rather than sharing a prop called `flash`.
+This is request-scoped using AsyncLocalStorage, so data won't leak between concurrent requests.
 
 ### Sharing in Custom Hooks
 

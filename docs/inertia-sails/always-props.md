@@ -31,7 +31,8 @@ module.exports = {
         stats: await Stats.find(),
 
         // Always included, even in partial reloads
-        csrf: sails.inertia.always(() => this.req.csrfToken())
+        csrf: sails.inertia.always(() => this.req.csrfToken()),
+        flash: sails.inertia.always(() => this.req.flash())
       }
     }
   }
@@ -50,13 +51,16 @@ props: {
 
 Ensures forms always have a valid CSRF token.
 
-### Native flash is not an always prop
+### Flash Messages
 
-Starting in inertia-sails 1.7.0, `sails.inertia.flash()` is delivered outside
-ordinary props and partial prop filtering. Use the
-[native flash event](/inertia-sails/flash-messages) instead of sharing
-`req.flash()` as an always prop. Ordinary props can persist in browser
-history and partial merges.
+```js
+props: {
+  flash: sails.inertia.always(() => ({
+    success: this.req.flash('success'),
+    error: this.req.flash('error')
+  }))
+}
+```
 
 ### Current User State
 
@@ -107,6 +111,7 @@ module.exports = function defineCustomHook(sails) {
 Use `always()` for:
 
 - CSRF tokens
+- Flash messages
 - Authentication state
 - Critical security data
 

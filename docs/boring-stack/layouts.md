@@ -560,61 +560,59 @@ export default function AppLayout({ children }) {
 
 ## Flash messages in layouts
 
-With inertia-sails 1.7.0, native flash is emitted by the client and is not a
-reactive page prop. Register one listener in the client entry point before
-creating the Inertia app. Mount a single persistent Klean Toast viewport at the
-app root so page and layout changes never create a second listener.
+You can display flash messages in your layout by using the flash-to-toast composable:
 
 ::: code-group
 
-```js [Vue]
-import Notifications from '@/components/Notifications.vue'
-import { createApp, h } from 'vue'
-import { createInertiaApp, router } from '@inertiajs/vue3'
-import { showFlash } from '@/components/ui/toast/flash.js'
+```vue [Vue]
+<script setup>
+import { Link } from '@inertiajs/vue3'
+import Toast from 'primevue/toast'
+import { useFlashToast } from '@/composables/flashToast'
 
-router.on('flash', ({ detail: { flash } }) => showFlash(flash))
+useFlashToast()
+</script>
 
-createInertiaApp({
-  setup({ el, App, props, plugin }) {
-    createApp({
-      render: () => [h(App, props), h(Notifications)]
-    })
-      .use(plugin)
-      .mount(el)
-  }
-})
+<template>
+  <div>
+    <header>
+      <nav>
+        <Link href="/">Home</Link>
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <Toast />
+  </div>
+</template>
 ```
 
 ```jsx [React]
-import Notifications from '@/components/Notifications.jsx'
-import { createInertiaApp, router } from '@inertiajs/react'
-import { createRoot } from 'react-dom/client'
-import { showFlash } from '@/components/ui/toast/flash.js'
+import { Link } from '@inertiajs/react'
+import { Toast } from 'primereact/toast'
+import { useFlashToast } from '@/hooks/flashToast'
 
-router.on('flash', ({ detail: { flash } }) => showFlash(flash))
+export default function AppLayout({ children }) {
+  useFlashToast()
 
-createInertiaApp({
-  setup({ el, App, props }) {
-    createRoot(el).render(
-      <>
-        <App {...props} />
-        <Notifications />
-      </>
-    )
-  }
-})
+  return (
+    <div>
+      <header>
+        <nav>
+          <Link href="/">Home</Link>
+        </nav>
+      </header>
+      <main>{children}</main>
+      <Toast />
+    </div>
+  )
+}
 ```
 
 :::
 
-The `Notifications` component only renders the viewport. The client bootstrap
-owns the event subscription. For Vue apps using SSR, retain the matching
-server-rendered viewport and use the existing hydration setup; do not register
-the router listener in the SSR server entry.
-
-See the [flash messages guide](/boring-stack/flash-messages) for the payload
-mapping and migration details.
+Learn more in the [flash messages](/boring-stack/flash-messages) documentation.
 
 ## Next steps
 
