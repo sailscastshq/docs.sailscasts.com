@@ -14,13 +14,13 @@ You need Node.js 22.12 or newer, Sails 1.5.x, and an application credential veri
 
 ## Install
 
-When the working version is verified on the [npm registry](https://www.npmjs.com/package/sails-hook-mcp), install it as an application dependency. For v0.0.1:
+Install the first functional release from the [npm registry](https://www.npmjs.com/package/sails-hook-mcp/v/0.0.1) as an application dependency:
 
 ```sh
 npm install --save-exact sails-hook-mcp@0.0.1
 ```
 
-Do not substitute the historical placeholder version, 0.0.0. To evaluate an unreleased, trusted local checkout, install from its absolute path instead.
+The historical 0.0.0 package is only a placeholder. Use 0.0.1 or newer after reviewing the release notes.
 
 A normal Sails app automatically loads the package as the `mcp` hook. No additional registration is needed. Keep it disabled until your authorization mapping is ready.
 

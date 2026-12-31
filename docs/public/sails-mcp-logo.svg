@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" role="img" aria-labelledby="title">
+  <title id="title">Sails MCP</title>
+  <defs>
+    <linearGradient id="main-sail" x1="166" y1="40" x2="259" y2="201" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#23C7E0"/>
+      <stop offset=".48" stop-color="#068EBE"/>
+      <stop offset="1" stop-color="#2457BE"/>
+    </linearGradient>
+    <linearGradient id="jib" x1="71" y1="184" x2="151" y2="67" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0879BB"/>
+      <stop offset="1" stop-color="#26CBAA"/>
+    </linearGradient>
+    <linearGradient id="connector" x1="53" y1="220" x2="267" y2="243" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#13B8A6"/>
+      <stop offset=".54" stop-color="#068BBF"/>
+      <stop offset="1" stop-color="#3263CA"/>
+    </linearGradient>
+  </defs>
+  <!-- Two clean sails are separated by the mast's negative space. -->
+  <path d="M166 37C193 65 220 93 239 128C251 151 258 171 260 194C233 185 207 182 182 188L166 192Z" fill="url(#main-sail)"/>
+  <path d="M151 63C125 116 94 154 56 181C86 194 116 198 151 188Z" fill="url(#jib)"/>
+  <!-- The hull is a deliberate three-port transport connection. -->
+  <path d="M65 216Q160 266 255 216M160 207V238" fill="none" stroke="url(#connector)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="65" cy="216" r="12" fill="#13B8A6"/>
+  <circle cx="160" cy="241" r="12" fill="#0794C2"/>
+  <circle cx="255" cy="216" r="12" fill="#3263CA"/>
+  <!-- Small cutouts keep the ports legible at icon scale. -->
+  <g fill="#F0FCFF">
+    <circle cx="65" cy="216" r="4.5"/>
+    <circle cx="160" cy="241" r="4.5"/>
+    <circle cx="255" cy="216" r="4.5"/>
+  </g>
+</svg>

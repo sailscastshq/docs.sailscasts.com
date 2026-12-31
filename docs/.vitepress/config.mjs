@@ -1254,6 +1254,7 @@ function sailsMcpGuide() {
       collapsed: false,
       items: [
         { text: 'Overview', link: '/sails-mcp/' },
+        { text: 'Why Sails MCP', link: '/sails-mcp/what-is-sails-mcp' },
         { text: 'Getting started', link: '/sails-mcp/getting-started' },
         { text: 'Configuration', link: '/sails-mcp/configuration' }
       ]
