@@ -71,7 +71,13 @@ For logical backups, use the direct connection and follow [Backups and recovery]
 
 Configure [private backup storage](backup-storage.md), verify the connection, then create a manual backup. Enabled instance schedules also include reachable external PostgreSQL services. Both paths use the same private storage, checksums, size/time bounds and retention handling as managed backups.
 
-Each dump runs in a temporary, non-root PostgreSQL client with an immutable image reference, read-only root filesystem, private tmpfs credential files, dropped capabilities and bounded CPU, memory and process count. Credentials are streamed over stdin, not placed in command arguments or Docker environment values. This works when Slipway itself is containerized; it does not depend on a host bind mount of Slipway's temporary directory. Output files are private and removed after processing. Cancellation, timeout and size-limit failures remove the client. If Docker cleanup cannot be confirmed, the service retains a cleanup reference and the scheduler or next verification retries it.
+Every dump runs in a temporary, non-root PostgreSQL client with the following safeguards:
+
+- **Isolation:** An immutable image reference, a read-only root filesystem, dropped capabilities, and bounded CPU, memory and process count.
+- **Credentials:** Streamed over stdin into private tmpfs files, never in command arguments or Docker environment values.
+- **Containerized Slipway:** Works without a host bind mount of Slipway's temporary directory.
+- **Output:** Backup output files are private and removed after processing.
+- **Cleanup:** Cancellation, timeouts and size-limit failures remove the client. If Docker cleanup cannot be confirmed, the service retains a cleanup reference for the scheduler or next verification to retry.
 
 Backups are PostgreSQL custom-format logical dumps of one database, not physical snapshots or point-in-time recovery. Provider roles, replication configuration and cluster-wide objects require separate recovery planning. Use a role that can read the required data; Slipway does not grant privileges.
 
