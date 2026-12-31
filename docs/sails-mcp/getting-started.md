@@ -75,7 +75,7 @@ module.exports = async function (req, res, next) {
 
 The verifier helper is application-owned, not supplied by the hook. A missing or permissive transport policy prevents the enabled hook from starting. The hook runs this named policy before exposing tools, and reruns it on a fresh internal action request using only the verified transport bearer header. It does not copy browser sessions or arbitrary request fields. Your ordinary action policies and validation then run.
 
-An action identity such as `records/read` selects the corresponding Actions2 action (for example, `api/controllers/records/read.js`), not an HTTP route or a wildcard. Existing action policies and validation still run. Complete the verifier and policy mapping, then enable the hook in a disposable fixture first.
+An action identity such as `records/read` selects the corresponding action (for example, `api/controllers/records/read.js`), not an HTTP route or a wildcard. Existing action policies and validation still run. Complete the verifier and policy mapping, then enable the hook in a disposable fixture first.
 
 ## Connect an MCP client
 
