@@ -257,7 +257,10 @@ catch (error) {
 ```js
 catch (error) {
   sails.log.error('Operation failed:', error)
-  sails.inertia.flash('error', 'Something went wrong. Please try again.')
+  sails.inertia.flash('toast', {
+    type: 'error',
+    message: 'Something went wrong. Please try again.'
+  })
   return '/dashboard'
 }
 ```
