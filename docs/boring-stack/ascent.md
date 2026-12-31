@@ -131,7 +131,7 @@ Visit `http://localhost:1337` to see your application running!
 - **Transactional Emails** - Built-in email templates and delivery
 - **Email Templates** - Pre-built templates for auth, billing, teams
 - **[Nodemailer](https://nodemailer.com)** - Flexible email delivery
-- **Flash Messages** - User feedback system
+- **Flash Messages** - One-time user notifications through native Inertia flash with inertia-sails 1.7.0
 
 ### Content Management
 

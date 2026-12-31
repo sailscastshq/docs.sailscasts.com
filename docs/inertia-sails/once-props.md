@@ -99,7 +99,10 @@ module.exports = {
 
     // Force client to re-fetch the cached user
     sails.inertia.refreshOnce('loggedInUser')
-    sails.inertia.flash('success', 'Profile updated!')
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: 'Profile updated!'
+    })
 
     return sails.inertia.back('/profile')
   }

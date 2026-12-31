@@ -70,7 +70,7 @@ module.exports = {
 sails.inertia.share('user', currentUser)
 
 // Flash messages
-sails.inertia.flash('success', 'Saved!')
+sails.inertia.flash('toast', { type: 'success', message: 'Saved!' })
 ```
 
 ### Once Props (Cached)
