@@ -10,7 +10,7 @@ editLink: true
 
 # Application-owned servers
 
-If your Sails app already has an MCP server with detailed tools, resources, prompts or specialized approval flows, do not rewrite them as broad Actions2 exposure. Use the custom factory mode.
+If your Sails app already has an MCP server with detailed tools, resources, prompts or specialized approval flows, do not automatically re-expose application actions. Use the custom factory mode.
 
 ```js
 module.exports.mcp = {
@@ -40,11 +40,11 @@ module.exports.mcp = {
 }
 ```
 
-As with Actions2, configure the named `mcp/handle` policy in `config/policies.js` to verify credentials and establish `req.mcp` before the factory runs.
+As in action mode, configure the named `mcp/handle` policy in `config/policies.js` to verify credentials and establish `req.mcp` before the factory runs.
 
 The helper names illustrate your own authorized application operations, not helpers provided by Sails MCP. The factory receives the verified principal and cancellation signal, as well as the request-bound HTTP `response` and `McpServer` class. Return a new instance of the supplied class. Don't return a shared singleton.
 
-**A custom factory owns the registration and authorization of every tool, resource and prompt.** The hook's Actions2 allowlist and per-tool scope checks apply only to Actions2 mode. In factory mode, retain app-level scope checks, tenant isolation, validation, data minimization, approval, idempotency and billing rules. Don't use external tool arguments as identity or confirmation.
+**A custom factory owns the registration and authorization of every tool, resource and prompt.** The hook's action allowlist and per-tool scope checks apply only to action mode. In factory mode, retain app-level scope checks, tenant isolation, validation, data minimization, approval, idempotency and billing rules. Don't use external tool arguments as identity or confirmation.
 
 The hook bounds standard registered tool, resource-read and prompt callbacks. Avoid bypassing those through low-level SDK handlers. A cancellation does not roll back an operation already committed; reconcile durable state and retry only with authorized idempotency keys.
 

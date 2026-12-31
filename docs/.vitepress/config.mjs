@@ -1264,7 +1264,7 @@ function sailsMcpGuide() {
       text: 'Integration',
       collapsed: false,
       items: [
-        { text: 'Actions2 tools', link: '/sails-mcp/actions' },
+        { text: 'Actions', link: '/sails-mcp/actions' },
         {
           text: 'Application-owned servers',
           link: '/sails-mcp/server-factory'

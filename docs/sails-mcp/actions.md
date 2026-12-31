@@ -1,21 +1,21 @@
 ---
-title: Actions2 tools
+title: Actions
 titleTemplate: Sails MCP
-description: Explicitly expose selected Sails Actions2 actions as scoped MCP tools.
+description: Explicitly expose selected Sails actions as scoped MCP tools.
 next:
   text: Application-owned servers
   link: /sails-mcp/server-factory
 editLink: true
 ---
 
-# Actions2 tools
+# Actions
 
-Sails MCP never scans your application and exposes every action. Each tool is an explicit declaration.
+Sails MCP never scans your application and exposes every action. Each tool is an explicit declaration of a modern Sails action with its inputs and exits.
 
 | Field         | Meaning                                                                                 |
 | ------------- | --------------------------------------------------------------------------------------- |
 | `name`        | Optional public name; defaults to action identity with slashes replaced by underscores. |
-| Map key       | Exact lowercase Actions2 identity such as `records/read`.                               |
+| Map key       | Exact lowercase action identity such as `records/read`.                                 |
 | `effect`      | Required, `read` or `write`.                                                            |
 | `allowWrite`  | The literal `true` is required when declaring a write.                                  |
 | `scopes`      | Nonempty list; all listed scopes must be granted to discover and invoke the tool.       |
@@ -24,7 +24,7 @@ Sails MCP never scans your application and exposes every action. Each tool is an
 
 ## Input schemas
 
-The hook derives simple string, number and boolean inputs, required fields, descriptions and `isIn` enumerations from Actions2 metadata. Complex inputs such as JSON, refs, arrays and dictionaries require an explicit schema. Use an explicit schema for bounds and nullable fields as well.
+The hook derives simple string, number and boolean inputs, required fields, descriptions and `isIn` enumerations from action metadata. Complex inputs such as JSON, refs, arrays and dictionaries require an explicit schema. Use an explicit schema for bounds and nullable fields as well.
 
 ```js
 module.exports.mcp = {
@@ -46,7 +46,7 @@ module.exports.mcp = {
 }
 ```
 
-Sails runs Actions2's own validation again, including application validators. Legacy controller functions and blueprints are not tool identities. The first release exposes Actions2, not arbitrary helpers or bare machine definitions; a standalone machine-to-tool adapter is a separate future integration.
+Sails runs the action's own validation again, including application validators. Legacy controller functions and blueprints are not tool identities. The first release exposes modern Sails actions, not arbitrary helpers or bare machine definitions; a standalone machine-to-tool adapter is a separate future integration.
 
 ## Writes
 
