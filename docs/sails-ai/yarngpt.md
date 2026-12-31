@@ -7,12 +7,12 @@ editLink: true
 
 # YarnGPT
 
-`@sails-ai/yarngpt` **0.0.1** implements hosted asynchronous transcription and synthesis for Sails AI **0.0.3**. YarnGPT uses its own speech job protocol at `https://api.yarngpt.ai`; it is **not OpenAI-compatible**. It supports `transcribe`, `synthesize` and `getJob`, with no chat, chat streaming, live ASR or streaming TTS.
+`@sails-ai/yarngpt` **0.0.2** implements hosted asynchronous transcription and synthesis for Sails AI **0.0.4**. YarnGPT uses its own speech job protocol at `https://api.yarngpt.ai`; it is **not OpenAI-compatible**. It supports `transcribe`, `synthesize` and `getJob`, with no chat, chat streaming, live ASR or streaming TTS.
 
 ## Install and configure
 
 ```sh
-npm install sails-ai@0.0.3 @sails-ai/yarngpt@0.0.1
+npm install sails-ai@0.0.4 @sails-ai/yarngpt@0.0.2
 ```
 
 Create `config/ai.js` and provide an existing provider key through your server environment:
@@ -82,8 +82,11 @@ const voice = await sails.ai.use('voice')
 const savedReceipt = JSON.parse(await fs.readFile('speech-job.json', 'utf8'))
 const current = await voice.getJob(savedReceipt)
 await fs.writeFile('speech-job.json', JSON.stringify(current), { mode: 0o600 })
-if (current.status === 'completed') console.log(current.result.text)
-if (current.status === 'failed') console.error(current.error.code)
+if (current.status === 'completed') {
+  sails.log.verbose('Transcription finished')
+  // Return current.result.text to the authorized user.
+}
+if (current.status === 'failed') sails.log.warn(current.error.code)
 ```
 
 An unknown submission without an ID cannot be polled. Apply the [receipt, recovery and bounded scheduling rules](/sails-ai/speech) before invoking this worker.
