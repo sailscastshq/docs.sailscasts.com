@@ -15,7 +15,7 @@ Sails MCP never scans your application and exposes every action. Each tool is an
 | Field         | Meaning                                                                                 |
 | ------------- | --------------------------------------------------------------------------------------- |
 | `name`        | Optional public name; defaults to action identity with slashes replaced by underscores. |
-| Map key       | Exact lowercase action identity such as `records/read`.                               |
+| Map key       | Exact lowercase action identity such as `records/read`.                                 |
 | `effect`      | Required, `read` or `write`.                                                            |
 | `allowWrite`  | The literal `true` is required when declaring a write.                                  |
 | `scopes`      | Nonempty list; all listed scopes must be granted to discover and invoke the tool.       |
