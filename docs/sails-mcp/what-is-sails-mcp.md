@@ -16,7 +16,7 @@ Sails MCP is the Sails-native hook for exposing tools over the [Model Context Pr
 
 The hook has two intentionally separate modes:
 
-- **Actions2:** select individual actions in `config/mcp.js`. Tool discovery and invocation use explicit grants; writes require a separate opt-in.
+- **Actions:** select individual actions in `config/mcp.js`. Tool discovery and invocation use explicit grants; writes require a separate opt-in.
 - **Existing MCP server:** supply an application-owned server factory to reuse the hook's authenticated HTTP transport with your carefully designed tools, resources and prompts.
 
 Installing the hook exposes nothing by default. A new controller or route never becomes an MCP tool automatically.
