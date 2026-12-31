@@ -49,7 +49,10 @@ module.exports = {
       fullName: inputs.fullName
     })
 
-    sails.inertia.flash('success', 'Profile updated!')
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: 'Profile updated!'
+    })
     return sails.inertia.back('/dashboard')
   }
 }
@@ -126,7 +129,10 @@ module.exports = {
   fn: async function ({ email }) {
     await Newsletter.subscribe(email)
 
-    sails.inertia.flash('success', 'Thanks for subscribing!')
+    sails.inertia.flash('toast', {
+      type: 'success',
+      message: 'Thanks for subscribing!'
+    })
     return sails.inertia.back('/newsletter')
   }
 }
