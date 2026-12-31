@@ -12,7 +12,7 @@ editLink: true
 
 An MCP endpoint is a new application interface. Treat it with the same care as an API.
 
-- **Default deny.** Enable the endpoint deliberately. Select individual Actions2 tools or use a trusted application factory. Unknown and ungranted actions cannot be called just by guessing their names.
+- **Default deny.** Enable the endpoint deliberately. Select individual actions or use a trusted application factory. Unknown and ungranted actions cannot be called just by guessing their names.
 - **Authenticate every request.** Configure an explicit named `mcp/handle` mapping in the existing Sails policy configuration. Verify the intended audience/resource, expiry, revocation, account and grant binding using your existing authentication system.
 - **Keep tenant checks authoritative.** Discoverability and scopes do not prove resource ownership. Bind the authenticated actor outside tool input and enforce it in policies and application services.
 - **Validate Host and Origin exactly.** Use configured values, including ports and schemes as applicable, not the incoming request as a trust source.
